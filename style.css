@@ -25,11 +25,17 @@ textarea {
 }
 
 h1 {
+  height: 64px;
+  line-height: 64px;
+}
+
+h1 a {
+  display: inline-block;
   padding-left: 150px;
   background-image: url(logo.png);
   background-repeat: no-repeat;
-  height: 64px;
-  line-height: 64px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .box-gray {
