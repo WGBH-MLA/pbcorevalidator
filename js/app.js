@@ -1,4 +1,4 @@
-import { PBCORE_VERSIONS, DEFAULT_VERSION, validate, isValid } from './validator.js';
+import { PBCORE_VERSIONS, DEFAULT_VERSION, validate, isSchemaValid, isValid } from './validator.js';
 
 const form = document.getElementById('validator-form');
 const formView = document.getElementById('validator-view');
@@ -28,30 +28,30 @@ const box = (...children) => el('div', { class: 'box-gray' }, ...children);
 function renderResults({ validXml, errors }) {
   const nodes = [];
 
-  if (isValid(errors)) {
+  if (isSchemaValid(errors)) {
     nodes.push(box(el('p', {},
-      el('span', { class: 'success' }, 'Congratulations!'),
-      " I couldn't find any errors in the PBCore document you provided. Hooray!",
+      el('span', { class: 'success' }, 'This is valid PBCore XML!'),
+      isValid(errors) ? '' : ' See the recommendations below.',
     )));
   } else {
     nodes.push(box(el('p', { style: 'font-size: 28px;' },
       el('span', { class: 'failure' }, 'Sorry.'),
       ' The following potential errors were found in your PBCore document:',
     )));
+  }
 
-    for (const [key, title] of SECTIONS) {
-      if (errors[key].length === 0) continue;
-      nodes.push(box(
-        el('h2', {}, title),
-        el('ul', { class: 'error-list' }, ...errors[key].map((message) => el('li', {}, message))),
-      ));
-    }
+  for (const [key, title] of SECTIONS) {
+    if (errors[key].length === 0) continue;
+    nodes.push(box(
+      el('h2', {}, title),
+      el('ul', { class: 'error-list' }, ...errors[key].map((message) => el('li', {}, message))),
+    ));
+  }
 
-    if (!validXml) {
-      nodes.push(box(el('p', {},
-        'Note that these errors indicate that your input could not even be parsed as XML. Please fix those errors in order to allow the PBCore-specific checks to be run.',
-      )));
-    }
+  if (!validXml) {
+    nodes.push(box(el('p', {},
+      'Note that these errors indicate that your input could not even be parsed as XML. Please fix those errors in order to allow the PBCore-specific checks to be run.',
+    )));
   }
 
   const back = el('a', { href: '#', class: 'button' }, 'Go Back');

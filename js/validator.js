@@ -77,3 +77,7 @@ export async function validate(input, version, { vocabs = false, bestPractices =
 export function isValid(errors) {
   return Object.values(errors).every((list) => list.length === 0);
 }
+
+export function isSchemaValid(errors) {
+  return errors.xml.length === 0 && errors.fail.length === 0;
+}
