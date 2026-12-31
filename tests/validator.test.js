@@ -6,6 +6,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import { runChecks } from '../js/checks.js';
 import { decodeXml, declareUtf8, lineFinder, startTagLines } from '../js/xml.js';
 import { parseXmllintOutput } from '../js/schema.js';
+import { isSchemaValid, isValid } from '../js/validator.js';
 
 const fixtures = new URL('./fixtures/', import.meta.url);
 
@@ -28,6 +29,20 @@ for (const name of readdirSync(fixtures).filter((f) => f.endsWith('.expected.jso
     assert.deepEqual(actual.vocabs, expected.vocabs);
   });
 }
+
+test('optional recommendations do not invalidate PBCore XML', () => {
+  const errors = { xml: [], best_practices: [], vocabs: [], fail: [] };
+  assert.equal(isSchemaValid(errors), true);
+
+  for (const key of ['best_practices', 'vocabs']) {
+    const findings = { ...errors, [key]: ['Recommendation'] };
+    assert.equal(isSchemaValid(findings), true);
+    assert.equal(isValid(findings), false);
+  }
+
+  assert.equal(isSchemaValid({ ...errors, xml: ['Missing required element'] }), false);
+  assert.equal(isSchemaValid({ ...errors, fail: ['Could not load schema'] }), false);
+});
 
 test('only runs the checks that were requested', () => {
   const xml = readFileSync(new URL('pbcore-1x.xml', fixtures), 'utf8');
